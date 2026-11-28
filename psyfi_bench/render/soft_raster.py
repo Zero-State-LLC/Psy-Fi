@@ -37,15 +37,15 @@ def parse_hex_color(hex_str: str) -> tuple[int, int, int]:
     return 99, 243, 232
 
 
-def _num_or(value: Any, fallback: float) -> float:
-    """JS ``Number(v) || fallback``: NaN/0/undefined fall back."""
+def _num_or(value: Any, fallback: float, *, allow_zero: bool = False) -> float:
+    """Coerce finite numbers, retaining zero only where it is meaningful."""
     try:
         if value is None or isinstance(value, bool):
             return fallback
         f = float(value)
     except (TypeError, ValueError):
         return fallback
-    if not math.isfinite(f) or f == 0.0:
+    if not math.isfinite(f) or (f == 0.0 and not allow_zero):
         return fallback
     return f
 
@@ -203,7 +203,7 @@ def soft_present_snapshot(snapshot: dict[str, Any], size: int = PIXEL_GOLDEN_SIZ
                 frame.fill_circle(x, y, 0.9, pr, pg, pb, 160)
 
         for i, g in enumerate(procedural.get("glyphs") or []):
-            seed = _num_or(g.get("seed"), float(i))
+            seed = _num_or(g.get("seed"), float(i), allow_zero=True)
             x = ((math.sin(seed * 0.37) + 1) * 0.5) * (size - 1)
             y = ((math.cos(seed * 0.19) + 1) * 0.5) * (size - 1)
             frame.fill_circle(x, y, 1.6, min(255, pr + 40), pg, max(0, pb - 20), 200)
