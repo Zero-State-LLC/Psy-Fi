@@ -45,7 +45,7 @@ def _num_or(value: Any, fallback: float, *, allow_zero: bool = False) -> float:
         f = float(value)
     except (TypeError, ValueError):
         return fallback
-    if not math.isfinite(f) or (f == 0.0 and not allow_zero):
+    if not math.isfinite(f) or (f == 0.0 and not (allow_zero and isinstance(value, (int, float)))):
         return fallback
     return f
 

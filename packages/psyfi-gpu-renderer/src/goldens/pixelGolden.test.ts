@@ -125,22 +125,18 @@ describe('WebGPU / soft-present pixel goldens', () => {
     expect(metricsFromFrame(bare).sha256).not.toBe(metricsFromFrame(withAssets).sha256)
   })
 
-  it('retains literal glyph seed 0 instead of falling back to glyph index', () => {
-    const index = JSON.parse(readFileSync(join(fixturesDir, 'index.json'), 'utf8')) as {
-      cases: { file: string }[]
+  it('matches the shared second-glyph seed frames', () => {
+    const rows = JSON.parse(readFileSync(join(fixturesDir, '..', 'glyph-seed-parity.json'), 'utf8')) as {
+      name: string
+      glyphs: SceneSnapshotV1['procedural']['glyphs']
+      sha256: string
+    }[]
+    const snap = loadSnapshot('lsd_open_42.snapshot.json')
+    for (const row of rows) {
+      snap.procedural.glyphs = row.glyphs
+      const frame = softPresentSnapshot(snap, 64)
+      expect(frame.backend).toBe('soft')
+      expect(metricsFromFrame(frame).sha256, row.name).toBe(row.sha256)
     }
-    const snap = loadSnapshot(index.cases[0].file)
-    const twoZeroSeeds = softPresentSnapshot(
-      { ...snap, procedural: { ...snap.procedural, glyphs: [{ id: 'z-a', kind: 'dot', seed: 0 }, { id: 'z-b', kind: 'dot', seed: 0 }] } },
-      PIXEL_GOLDEN_SIZE,
-    )
-    const zeroThenOne = softPresentSnapshot(
-      { ...snap, procedural: { ...snap.procedural, glyphs: [{ id: 'z-a', kind: 'dot', seed: 0 }, { id: 'z-b', kind: 'dot', seed: 1 }] } },
-      PIXEL_GOLDEN_SIZE,
-    )
-    // Before the fix, seed 0 for the second glyph fell back to index 1, so both
-    // inputs rendered identically. Seed 0 is now retained as a real seed.
-    expect(metricsFromFrame(twoZeroSeeds).sha256).not.toBe(metricsFromFrame(zeroThenOne).sha256)
-    expect(twoZeroSeeds.backend).toBe('soft')
   })
 })
