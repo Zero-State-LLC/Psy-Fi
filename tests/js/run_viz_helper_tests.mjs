@@ -11,12 +11,13 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '../..');
 
-function loadIife(rel) {
+function loadIife(rel, globals = {}) {
   const code = fs.readFileSync(path.join(root, rel), 'utf8');
   const sandbox = {
     window: {},
     performance: { now: () => 1000 },
     console,
+    ...globals,
   };
   sandbox.window = sandbox;
   // ImageData polyfill for crossfade
@@ -118,6 +119,26 @@ assert(cs2.normalizeMode('WIPE') === 'wipe', 'normalizeMode');
 assert(cs2.blinkShowPinned(0, 2, 0) === true, 'blink phase start pinned');
 
 // transitionSurface
+let osReduce = false;
+const motion = loadIife('psyfi_api/static/viz/transitionSurface.js', {
+  matchMedia: q => ({ matches: q === '(prefers-reduced-motion: reduce)' && osReduce }),
+}).transitionSurface;
+for (const [label, frame, os, reduced] of [
+  ['neither', {}, false, false],
+  ['legacy', { reduce_motion: true }, false, true],
+  ['app only', { safety: { reduced_motion: true } }, false, true],
+  ['both', { safety: { reduced_motion: true } }, true, true],
+  ['OS only', { safety: { reduced_motion: false } }, true, true],
+  ['cleared', { safety: { reduced_motion: false } }, false, false],
+]) {
+  osReduce = os;
+  assert(motion.shouldReduceMotion(frame) === reduced, `shouldReduceMotion: ${label}`);
+  for (const [kind, ms] of [['neutral_in', 220], ['neutral_out', 380]]) {
+    const state = motion.makeTransitionState(frame, kind, 1000);
+    assert(state.duration === (reduced ? 0 : ms), `${label}: ${kind} duration`);
+    assert(state.active === !reduced, `${label}: ${kind} active`);
+  }
+}
 assert(ts.durationFor('phase', true) === 0, 'reduce-motion zero duration');
 assert(ts.durationFor('journey', false) === 450, 'journey duration');
 assert(ts.durationFor('load', false) === 450, 'load duration');
