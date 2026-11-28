@@ -2327,3 +2327,54 @@ html:not(.js) .rail-controls {
         animation: none;
     }
 }
+
+/* Public-shell footer: keep the lab signature separate from navigation. */
+.front-footer {
+    background: var(--color-paper-2);
+}
+.front-footer .footer-line {
+    padding-block: var(--space-300);
+    gap: var(--space-200) var(--space-400);
+}
+.front-footer .lab-credit {
+    color: var(--color-ink-2);
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+.front-footer .footer-links {
+    gap: var(--space-100) var(--space-200);
+    align-items: center;
+}
+.front-footer .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--space-75);
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: .25em;
+    text-decoration-color: var(--color-muted);
+}
+.front-footer .footer-links a:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    background: var(--color-paper-3);
+}
+@media (max-width: 36rem) {
+    .front-footer .footer-line {
+        display: grid;
+        gap: var(--space-100);
+    }
+    .front-footer .footer-links {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: var(--space-100);
+    }
+    .front-footer .footer-links a {
+        justify-content: center;
+        border-block-start: 1px solid var(--color-rule);
+    }
+    .front-footer .abx-credit {
+        grid-column: 1 / -1;
+    }
+}

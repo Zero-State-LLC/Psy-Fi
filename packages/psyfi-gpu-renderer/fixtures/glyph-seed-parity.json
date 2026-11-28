@@ -1,0 +1,22 @@
+[
+  {
+    "name": "numeric-zero",
+    "glyphs": [{"id":"a","kind":"dot","seed":0}, {"id":"b","kind":"dot","seed":0}],
+    "sha256": "b6f2d74a08f297566bc9abc3daee38b76131d04658bd0eca93af4a40c2eccde6"
+  },
+  {
+    "name": "string-zero",
+    "glyphs": [{"id":"a","kind":"dot","seed":0}, {"id":"b","kind":"dot","seed":"0"}],
+    "sha256": "d3ed1842bfa6080fa08dc793bfc6c0c0759cf4f5b8d09bb310d1df5f0d1cdd36"
+  },
+  {
+    "name": "missing",
+    "glyphs": [{"id":"a","kind":"dot","seed":0}, {"id":"b","kind":"dot"}],
+    "sha256": "d3ed1842bfa6080fa08dc793bfc6c0c0759cf4f5b8d09bb310d1df5f0d1cdd36"
+  },
+  {
+    "name": "index-one",
+    "glyphs": [{"id":"a","kind":"dot","seed":0}, {"id":"b","kind":"dot","seed":1}],
+    "sha256": "d3ed1842bfa6080fa08dc793bfc6c0c0759cf4f5b8d09bb310d1df5f0d1cdd36"
+  }
+]

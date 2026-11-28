@@ -1,10 +1,20 @@
 """Smoke checks that Phase 2 static shell assets remain wired together."""
 
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "psyfi_api" / "static"
 TEMPLATE = ROOT / "psyfi_api" / "templates" / "index.html"
+
+
+def test_offline_shell_upgrade() -> None:
+    if not shutil.which("node"):
+        pytest.skip("node is absent")
+    subprocess.run(["node", "--test", "tests/js/shell_upgrade.test.mjs"], cwd=ROOT, check=True)
 
 
 def test_renderer_and_worker_assets_exist() -> None:
@@ -84,7 +94,7 @@ def test_template_wires_cancel_recovery_and_renderer() -> None:
 
 def test_service_worker_precaches_renderer_assets() -> None:
     sw = (STATIC / "sw.js").read_text(encoding="utf-8")
-    assert "psyfi-shell-v45" in sw
+    assert "psyfi-shell-v46" in sw
     assert "/static/viz/transitionSurface.js" in sw
     assert ".woff2" in sw
     assert "/assets/icons/pf-icon-reset-24.svg" in sw

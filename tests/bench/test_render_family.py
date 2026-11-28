@@ -12,7 +12,7 @@ from psyfi_bench.families.render import G4_CASES, build_case_snapshot, load_capt
 from psyfi_bench.registry import load_manifest
 from psyfi_bench.render.adapter import classify_adapter
 from psyfi_bench.render.fidelity import block_resize, compare, decode_png_base64, encode_png_base64, perturb, ssim
-from psyfi_bench.render.soft_raster import rgba_histogram, sha256_rgba, soft_present_snapshot
+from psyfi_bench.render.soft_raster import _num_or, rgba_histogram, sha256_rgba, soft_present_snapshot
 from psyfi_bench.runner import RunContext, run_workload
 from psyfi_bench.schemas import GpuCapture, Protocol
 from psyfi_bench.timing import utc_now_iso
@@ -131,6 +131,26 @@ def test_webgpu_without_capture_is_skipped_and_mismatch_fails() -> None:
     wrong = _capture().model_copy(update={"manifest_id": "render.soft.g4"})
     bad = run_workload(manifest, RunContext(inputs={"capture": wrong.model_dump(by_alias=True)}, include_gpu_env=False))
     assert bad.status == "failed" and bad.failures[0].category == "validation"
+
+
+def test_second_glyph_seed_frame_parity() -> None:
+    rows = json.loads((GOLDENS.parent / "glyph-seed-parity.json").read_text())
+    snap = json.loads((GOLDENS / "lsd_open_42.snapshot.json").read_text())
+    for row in rows:
+        snap["procedural"]["glyphs"] = row["glyphs"]
+        result = sha256_rgba(soft_present_snapshot(snap, 64))
+        assert result == row["sha256"], row["name"]
+
+
+def test_num_or_retains_literal_zero_only_when_allowed() -> None:
+    # Soft-raster glyphs with seed 0 must be treated as present, not missing.
+    assert _num_or(0.0, 9.0, allow_zero=True) == 0.0
+    assert _num_or("0", 9.0, allow_zero=True) == 9.0
+    # Default behaviour unchanged: zero and missing still fall back.
+    assert _num_or(0, 9.0) == 9.0
+    assert _num_or(None, 9.0, allow_zero=True) == 9.0
+    assert _num_or(float("nan"), 9.0, allow_zero=True) == 9.0
+    assert _num_or(float("inf"), 3.0, allow_zero=True) == 3.0
 
 
 def test_adapter_classification() -> None:

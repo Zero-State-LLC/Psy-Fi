@@ -124,4 +124,19 @@ describe('WebGPU / soft-present pixel goldens', () => {
     })
     expect(metricsFromFrame(bare).sha256).not.toBe(metricsFromFrame(withAssets).sha256)
   })
+
+  it('matches the shared second-glyph seed frames', () => {
+    const rows = JSON.parse(readFileSync(join(fixturesDir, '..', 'glyph-seed-parity.json'), 'utf8')) as {
+      name: string
+      glyphs: SceneSnapshotV1['procedural']['glyphs']
+      sha256: string
+    }[]
+    const snap = loadSnapshot('lsd_open_42.snapshot.json')
+    for (const row of rows) {
+      snap.procedural.glyphs = row.glyphs
+      const frame = softPresentSnapshot(snap, 64)
+      expect(frame.backend).toBe('soft')
+      expect(metricsFromFrame(frame).sha256, row.name).toBe(row.sha256)
+    }
+  })
 })
