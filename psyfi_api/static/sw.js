@@ -2,10 +2,10 @@
 // Strategies follow MOBILE_PWA_GUIDE.md + docs/PWA_GPU_ROUTE.md.
 // Decision: /gpu/ is a separate route (not embedded); not shell-precached.
 
-const CACHE_NAME = 'psyfi-shell-v45';
+const CACHE_NAME = 'psyfi-shell-v46';
 const SHELL_URLS = [
   '/',
-  '/static/style.css?v=44',
+  '/static/style.css?v=46',
   '/static/fonts/fonts.css',
   '/static/fonts/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2',
   '/static/fonts/-F63fjptAgt5VM-kVkqdyU8n1iEq129k.woff2',
