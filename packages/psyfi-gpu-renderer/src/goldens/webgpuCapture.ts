@@ -24,7 +24,8 @@ export type CaptureMode =
 
 function parseHexColor(hex: string): [number, number, number] {
   const s = String(hex || PF_CYAN).replace('#', '')
-  return [parseInt(s.slice(0, 2), 16) || 99, parseInt(s.slice(2, 4), 16) || 243, parseInt(s.slice(4, 6), 16) || 232]
+  const channel = (offset: number, fallback: number) => s.slice(offset, offset + 2) === '00' ? 0 : parseInt(s.slice(offset, offset + 2), 16) || fallback
+  return [channel(0, 99), channel(2, 243), channel(4, 232)]
 }
 
 const TEX_COPY_SRC = 0x01

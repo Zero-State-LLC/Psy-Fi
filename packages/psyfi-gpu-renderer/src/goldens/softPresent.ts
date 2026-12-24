@@ -212,7 +212,7 @@ export function softPresentSnapshot(
     const glyphs = snapshot.procedural.glyphs || []
     for (let i = 0; i < glyphs.length; i++) {
       const g = glyphs[i]
-      const seed = Number(g.seed) || i
+      const seed = g.seed === 0 ? 0 : Number(g.seed) || i
       const x = ((Math.sin(seed * 0.37) + 1) * 0.5) * (size - 1)
       const y = ((Math.cos(seed * 0.19) + 1) * 0.5) * (size - 1)
       fillCircle(rgba, size, x, y, 1.6, Math.min(255, pr + 40), pg, Math.max(0, pb - 20), 200)

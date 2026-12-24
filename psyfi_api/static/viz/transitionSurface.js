@@ -39,7 +39,7 @@
   }
 
   function shouldReduceMotion(frame) {
-    if (frame && frame.reduce_motion) return true;
+    if (frame && (frame.reduce_motion || (frame.safety && frame.safety.reduced_motion))) return true;
     try {
       return !!(
         typeof window !== 'undefined' &&
